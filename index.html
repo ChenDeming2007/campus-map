@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园地图</title>
+    
+    <meta property="og:title" content="校园地图 - 校园建筑导航系统">
+    <meta property="og:description" content="校园地图网页应用，展示校园内8栋主要建筑，支持查看场馆规则、楼层照片和意见反馈功能。">
+    <meta property="og:image" content="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=campus%20map%20building%20navigation%20modern%20university%20campus&image_size=square">
+    <meta property="og:url" content="https://campus-map.example.com">
+    <meta property="og:type" content="website">
+    
+    <meta name="description" content="校园地图网页应用，展示校园内8栋主要建筑，支持查看场馆规则、楼层照片和意见反馈功能。">
+    
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="校园地图 - 校园建筑导航系统">
+    <meta name="twitter:description" content="校园地图网页应用，展示校园内8栋主要建筑。">
+    <meta name="twitter:image" content="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=campus%20map%20building%20navigation%20modern%20university%20campus&image_size=landscape_16_9">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a365d;
+            --secondary: #48bb78;
+            --accent: #ed8936;
+            --bg: #f7fafc;
+            --card-bg: #ffffff;
+            --text: #2d3748;
+            --text-light: #718096;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            font-size: 1.125rem;
+            color: var(--text-light);
+            font-weight: 300;
+        }
+
+        .campus-map {
+            background: linear-gradient(135deg, #e2e8f0 0%, #edf2f7 100%);
+            border-radius: 24px;
+            padding: 60px;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .campus-map::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(72, 187, 120, 0.05) 0%, transparent 70%);
+            animation: pulse 15s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .buildings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .building-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+
+        .building-card:nth-child(1) { animation-delay: 0.1s; }
+        .building-card:nth-child(2) { animation-delay: 0.2s; }
+        .building-card:nth-child(3) { animation-delay: 0.3s; }
+        .building-card:nth-child(4) { animation-delay: 0.4s; }
+        .building-card:nth-child(5) { animation-delay: 0.5s; }
+        .building-card:nth-child(6) { animation-delay: 0.6s; }
+        .building-card:nth-child(7) { animation-delay: 0.7s; }
+        .building-card:nth-child(8) { animation-delay: 0.8s; }
+
+        .building-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transition: var(--transition);
+        }
+
+        .building-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .building-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .building-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            transition: var(--transition);
+        }
+
+        .building-cover {
+            width: 100%;
+            height: 100px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .building-card:hover .building-cover {
+            transform: scale(1.02);
+        }
+
+        .building-card:hover .building-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .building-icon svg {
+            width: 32px;
+            height: 32px;
+            fill: white;
+        }
+
+        .building-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .building-info {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow: hidden;
+            transform: scale(0.9) translateY(20px);
+            transition: var(--transition);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary), #2c5282);
+            color: white;
+            padding: 32px;
+            position: relative;
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .modal-subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .close-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+
+        .tabs {
+            display: flex;
+            background: #edf2f7;
+            padding: 8px;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 16px 24px;
+            border: none;
+            background: transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-light);
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            background: var(--card-bg);
+            color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        .tab-content {
+            padding: 32px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .rules-content {
+            line-height: 1.8;
+            color: var(--text);
+        }
+
+        .rules-content h3 {
+            color: var(--primary);
+            margin: 24px 0 12px 0;
+            font-size: 1.25rem;
+        }
+
+        .rules-content h3:first-child {
+            margin-top: 0;
+        }
+
+        .rules-content ul {
+            margin-left: 24px;
+            margin-top: 12px;
+        }
+
+        .rules-content li {
+            margin: 8px 0;
+        }
+
+        .floor-selector {
+            margin-bottom: 24px;
+        }
+
+        .floor-selector label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .floor-selector select {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            background: var(--card-bg);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .floor-selector select:hover {
+            border-color: var(--secondary);
+        }
+
+        .floor-selector select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.1);
+        }
+
+        .photo-wall {
+            background: #f7fafc;
+            border-radius: 16px;
+            padding: 24px;
+            min-height: 300px;
+        }
+
+        .photo-wall-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .photo-wall-header h3 {
+            font-size: 1.125rem;
+            color: var(--text);
+        }
+
+        .photo-wall-tip {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            background: #edf2f7;
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+
+        .photos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 16px;
+        }
+
+        .photo-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+            background: #e2e8f0;
+        }
+
+        .photo-item:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-item .delete-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: rgba(229, 62, 62, 0.9);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .photo-item:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .photo-item .delete-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: white;
+        }
+
+        .photo-item .delete-btn:hover {
+            background: #c53030;
+            transform: scale(1.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            fill: #cbd5e0;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h4 {
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .feedback-form {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            min-height: 150px;
+            resize: vertical;
+            transition: var(--transition);
+        }
+
+        .form-group textarea:hover {
+            border-color: var(--secondary);
+        }
+
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.125rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .feedback-success {
+            text-align: center;
+            padding: 40px;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .feedback-success svg {
+            width: 80px;
+            height: 80px;
+            fill: var(--secondary);
+            margin-bottom: 16px;
+        }
+
+        .feedback-success h4 {
+            font-size: 1.5rem;
+            color: var(--secondary);
+            margin-bottom: 8px;
+        }
+
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .lightbox.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border-radius: 8px;
+            transform: scale(0.8);
+            transition: var(--transition);
+        }
+
+        .lightbox.active img {
+            transform: scale(1);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            width: 48px;
+            height: 48px;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .lightbox-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .lightbox-close svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 16px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .campus-map {
+                padding: 24px;
+            }
+
+            .buildings-grid {
+                gap: 16px;
+            }
+
+            .building-card {
+                padding: 24px;
+            }
+
+            .modal-header {
+                padding: 24px;
+            }
+
+            .modal-title {
+                font-size: 1.5rem;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                text-align: left;
+            }
+
+            .tab-content {
+                padding: 20px;
+            }
+
+            .photos-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🗺️ 校园地图</h1>
+            <p>点击建筑方块查看详情、上传照片或反馈意见</p>
+        </header>
+
+        <div class="campus-map">
+            <div class="buildings-grid" id="buildingsGrid">
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">建筑名称</h2>
+                <p class="modal-subtitle" id="modalSubtitle">建筑信息</p>
+                <button class="close-btn" onclick="closeModal()">
+                    <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                </button>
+            </div>
+            
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="rules" onclick="switchTab('rules')">📋 场馆规则</button>
+                <button class="tab-btn" data-tab="photos" onclick="switchTab('photos')">📷 楼层照片</button>
+                <button class="tab-btn" data-tab="feedback" onclick="switchTab('feedback')">💬 意见反馈</button>
+            </div>
+
+            <div class="tab-content">
+                <div class="tab-panel active" id="rulesPanel">
+                    <div class="rules-content">
+                        <h3>场馆使用规则</h3>
+                        <ul>
+                            <li>笃行楼开放时间：周一到周日早8点到晚10点</li>
+                            <li>保持场馆内清洁，不得随地丢弃垃圾</li>
+                            <li>爱护公共设施，损坏需按规定赔偿</li>
+                            <li>举止文明，不得大声喧哗</li>
+                        </ul>
+                        
+                        <h3>安全须知</h3>
+                        <ul>
+                            <li>禁止在馆内吸烟、饮酒</li>
+                            <li>了解紧急出口位置</li>
+                            <li>发现安全隐患及时报告</li>
+                            <li>遵守消防规定</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="tab-panel" id="photosPanel">
+                    <div class="floor-selector">
+                        <label for="floorSelect">选择楼层：</label>
+                        <select id="floorSelect" onchange="loadFloorPhotos()">
+                        </select>
+                    </div>
+                    
+                    <div class="photo-wall" id="photoWall">
+                        <div class="photo-wall-header">
+                            <h3>📸 照片墙</h3>
+                            <span class="photo-wall-tip">💡 提示：在照片墙上粘贴(Ctrl+V)即可上传</span>
+                        </div>
+                        <div class="photos-grid" id="photosGrid">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-panel" id="feedbackPanel">
+                    <div class="feedback-form" id="feedbackForm">
+                        <div class="form-group">
+                            <label for="feedbackContent">您的意见或建议：</label>
+                            <textarea id="feedbackContent" placeholder="请输入您的意见或建议..."></textarea>
+                        </div>
+                        <button class="submit-btn" onclick="submitFeedback()">提交反馈</button>
+                    </div>
+                    <div class="feedback-success" id="feedbackSuccess" style="display: none;">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                        <h4>反馈已提交</h4>
+                        <p>感谢您的宝贵意见！</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <button class="lightbox-close" onclick="closeLightbox()">
+            <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+        <img id="lightboxImg" src="" alt="放大图片">
+    </div>
+
+    <script>
+        const buildings = [
+            { name: '牧星楼', floors: 5, icon: 'school', type: '教学楼' },
+            { name: '巡天楼', floors: 5, icon: 'school', type: '教学楼' },
+            { name: '笃行楼', floors: 5, icon: 'school', type: '教学楼', cover: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=modern%20white%20education%20building%20with%20glass%20windows%20campus%20architecture%20outdoor%20daylight&image_size=landscape_16_9' },
+            { name: '健翔体育馆', floors: 5, icon: 'fitness', type: '体育馆' },
+            { name: '东篱苑食堂', floors: 2, icon: 'restaurant', type: '食堂' },
+            { name: '南山苑食堂', floors: 3, icon: 'restaurant', type: '食堂' },
+            { name: '明慧楼c座', floors: 3, icon: 'business', type: '综合楼' },
+            { name: '图书馆', floors: 14, icon: 'library', type: '图书馆' }
+        ];
+
+        const icons = {
+            school: '<svg viewBox="0 0 24 24"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/></svg>',
+            fitness: '<svg viewBox="0 0 24 24"><path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z"/></svg>',
+            restaurant: '<svg viewBox="0 0 24 24"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>',
+            business: '<svg viewBox="0 0 24 24"><path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/></svg>',
+            library: '<svg viewBox="0 0 24 24"><path d="M12 11.55C9.64 9.35 6.48 8 3 8v11c3.48 0 6.64 1.35 9 3.55 2.36-2.19 5.52-3.55 9-3.55V8c-3.48 0-6.64 1.35-9 3.55zM12 8c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3z"/></svg>'
+        };
+
+        let currentBuilding = null;
+        let currentFloor = 1;
+
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        function initBuildings() {
+            const grid = document.getElementById('buildingsGrid');
+            buildings.forEach((building, index) => {
+                const card = document.createElement('div');
+                card.className = 'building-card';
+                card.onclick = () => openModal(building);
+                
+                const coverHtml = building.cover ? `
+                    <img class="building-cover" src="${building.cover}" alt="${building.name}" 
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'; this.remove();">
+                    <div class="building-icon" style="display: none;">${icons[building.icon]}</div>
+                ` : `<div class="building-icon">${icons[building.icon]}</div>`;
+                
+                card.innerHTML = `
+                    ${coverHtml}
+                    <h3 class="building-name">${building.name}</h3>
+                    <p class="building-info">${building.floors}层 | ${building.type}</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openModal(building) {
+            currentBuilding = building;
+            document.getElementById('modalTitle').textContent = building.name;
+            document.getElementById('modalSubtitle').textContent = `${building.floors}层 | ${building.type}`;
+            
+            populateFloorSelector(building.floors);
+            loadFloorPhotos();
+            
+            switchTab('rules');
+            document.getElementById('modalOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+            currentBuilding = null;
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+            
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.toggle('active', panel.id === `${tabName}Panel`);
+            });
+
+            if (tabName === 'photos') {
+                document.getElementById('feedbackSuccess').style.display = 'none';
+                document.getElementById('feedbackForm').style.display = 'block';
+            }
+        }
+
+        function populateFloorSelector(floors) {
+            const select = document.getElementById('floorSelect');
+            select.innerHTML = '';
+            for (let i = 1; i <= floors; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = `${i}楼`;
+                select.appendChild(option);
+            }
+            currentFloor = 1;
+        }
+
+        function loadFloorPhotos() {
+            currentFloor = parseInt(document.getElementById('floorSelect').value);
+            const key = `${currentBuilding.name}_${currentFloor}`;
+            const photos = JSON.parse(localStorage.getItem('campus_photos') || '{}');
+            const floorPhotos = photos[key] || [];
+            
+            renderPhotos(floorPhotos);
+        }
+
+        function renderPhotos(photos) {
+            const grid = document.getElementById('photosGrid');
+            
+            if (photos.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                        <h4>暂无照片</h4>
+                        <p>在此区域粘贴图片即可上传</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = photos.map(photo => `
+                <div class="photo-item" onclick="openLightbox('${photo.data}')">
+                    <img src="${photo.data}" alt="照片">
+                    <button class="delete-btn" onclick="event.stopPropagation(); deletePhoto('${photo.id}')">
+                        <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function savePhoto(imageData) {
+            const key = `${currentBuilding.name}_${currentFloor}`;
+            const photos = JSON.parse(localStorage.getItem('campus_photos') || '{}');
+            
+            if (!photos[key]) {
+                photos[key] = [];
+            }
+            
+            const newPhoto = {
+                id: generateUUID(),
+                data: imageData,
+                timestamp: Date.now()
+            };
+            
+            photos[key].push(newPhoto);
+            localStorage.setItem('campus_photos', JSON.stringify(photos));
+            loadFloorPhotos();
+        }
+
+        function deletePhoto(photoId) {
+            const key = `${currentBuilding.name}_${currentFloor}`;
+            const photos = JSON.parse(localStorage.getItem('campus_photos') || '{}');
+            
+            if (photos[key]) {
+                photos[key] = photos[key].filter(p => p.id !== photoId);
+                localStorage.setItem('campus_photos', JSON.stringify(photos));
+                loadFloorPhotos();
+            }
+        }
+
+        function openLightbox(imageData) {
+            document.getElementById('lightboxImg').src = imageData;
+            document.getElementById('lightbox').classList.add('active');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+        }
+
+        function submitFeedback() {
+            const content = document.getElementById('feedbackContent').value.trim();
+            
+            if (!content) {
+                alert('请输入反馈内容');
+                return;
+            }
+            
+            const feedback = {
+                building: currentBuilding.name,
+                content: content,
+                timestamp: Date.now()
+            };
+            
+            const feedbacks = JSON.parse(localStorage.getItem('campus_feedback') || '[]');
+            feedbacks.push(feedback);
+            localStorage.setItem('campus_feedback', JSON.stringify(feedbacks));
+            
+            document.getElementById('feedbackForm').style.display = 'none';
+            document.getElementById('feedbackSuccess').style.display = 'block';
+            document.getElementById('feedbackContent').value = '';
+            
+            setTimeout(() => {
+                document.getElementById('feedbackForm').style.display = 'block';
+                document.getElementById('feedbackSuccess').style.display = 'none';
+            }, 3000);
+        }
+
+        document.addEventListener('paste', (e) => {
+            const items = e.clipboardData.items;
+            for (let item of items) {
+                if (item.type.startsWith('image/')) {
+                    e.preventDefault();
+                    const blob = item.getAsFile();
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        savePhoto(event.target.result);
+                    };
+                    reader.readAsDataURL(blob);
+                    break;
+                }
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeLightbox();
+                closeModal();
+            }
+        });
+
+        document.getElementById('modalOverlay').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('modalOverlay')) {
+                closeModal();
+            }
+        });
+
+        initBuildings();
+    </script>
+</body>
+</html>
